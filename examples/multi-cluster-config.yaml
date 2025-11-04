@@ -1,0 +1,122 @@
+# Multi-cluster Tetragon MCP Server Configuration
+# This configuration allows the MCP server to connect to multiple Tetragon instances
+# across different clusters from a single deployment location
+
+# Multiple cluster configurations
+clusters:
+  # Production cluster with TLS authentication
+  - name: "production"
+    address: "prod-tetragon.example.com:54321"
+    timeout: "30s"
+    priority: 1
+    auth:
+      type: "tls"
+      tls:
+        cert_file: "/etc/certs/prod-client.crt"
+        key_file: "/etc/certs/prod-client.key"
+        ca_file: "/etc/certs/prod-ca.crt"
+        server_name: "prod-tetragon.example.com"
+      insecure_skip_verify: false
+    labels:
+      environment: "production"
+      region: "us-west-2"
+      cluster_id: "prod-us-west-2"
+
+  # Staging cluster with mutual TLS
+  - name: "staging"
+    address: "staging-tetragon.example.com:54321"
+    timeout: "20s"
+    priority: 2
+    auth:
+      type: "mtls"
+      tls:
+        cert_file: "/etc/certs/staging-client.crt"
+        key_file: "/etc/certs/staging-client.key"
+        ca_file: "/etc/certs/staging-ca.crt"
+        server_name: "staging-tetragon.example.com"
+    labels:
+      environment: "staging"
+      region: "us-east-1"
+      cluster_id: "staging-us-east-1"
+
+  # Development cluster with no authentication
+  # WARNING: Only use type: "none" and insecure_skip_verify in development!
+  # These settings are blocked in production (ENVIRONMENT=production)
+  - name: "development"
+    address: "dev-tetragon.example.internal:54321"
+    timeout: "15s"
+    priority: 3
+    auth:
+      type: "none"
+      # WARNING: insecure_skip_verify should NEVER be used in production
+      # Only enable for local development or testing environments
+      # insecure_skip_verify: true  # Commented out for safety
+    labels:
+      environment: "development"
+      region: "local"
+      cluster_id: "dev-local"
+
+  # Edge cluster through port forwarding or VPN
+  - name: "edge-site-1"
+    address: "10.0.1.100:54321"
+    timeout: "45s"  # Higher timeout for potentially slower network
+    priority: 4
+    auth:
+      type: "tls"
+      tls:
+        cert_file: "/etc/certs/edge-client.crt"
+        key_file: "/etc/certs/edge-client.key"
+        ca_file: "/etc/certs/edge-ca.crt"
+      insecure_skip_verify: false
+    labels:
+      environment: "production"
+      region: "edge"
+      site: "site-1"
+      cluster_id: "edge-site-1"
+
+  # Example: Token-based authentication (API key, JWT, etc.)
+  # Uncomment and configure if your Tetragon deployment uses token auth
+  # - name: "api-cluster"
+  #   address: "api-tetragon.example.com:54321"
+  #   timeout: "30s"
+  #   priority: 2
+  #   auth:
+  #     type: "token"
+  #     token: "${TETRAGON_API_TOKEN}"  # Use environment variable
+  #   labels:
+  #     environment: "production"
+  #     auth_type: "token"
+
+# MCP server configuration
+mcp:
+  address: ":8080"
+  # Security configuration for HTTP mode
+  security:
+    # CORS settings
+    enable_cors: false  # Disabled by default for security
+    allowed_origins:
+      - "https://app.example.com"
+      - "https://dashboard.example.com"
+      # Never use "*" in production!
+
+    # Trusted proxy IPs (for proper client IP extraction)
+    trusted_proxies:
+      - "10.0.0.0/8"     # Internal load balancers
+      - "172.16.0.0/12"  # Kubernetes service network
+
+    # Rate limiting (requests per second per IP)
+    rate_limit_rps: 100
+
+    # Maximum request body size in MB
+    max_request_size_mb: 1
+
+# Event handling configuration
+events:
+  # Larger buffer for multi-cluster events
+  buffer_size: 50000
+  # Retain events for 2 hours
+  retention_seconds: 7200
+
+# Logging configuration
+log:
+  level: "info"

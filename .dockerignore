@@ -1,0 +1,37 @@
+# Git
+.git
+.gitignore
+
+# Build artifacts
+build/
+tetragon-mcp
+*.exe
+
+# Go
+*.mod.backup
+
+# Documentation
+docs/
+*.md
+README.md
+
+# Test files
+tests/
+*_test.go
+
+# Development
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# CI/CD
+.github/
+
+# Examples and scripts (excluding important ones)
+examples/workload-generator/
+scratchpad/
+
+# Temporary files
+*.tmp
+*.log

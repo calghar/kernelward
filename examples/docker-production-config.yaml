@@ -1,0 +1,67 @@
+# Production multi-cluster configuration for Docker deployment
+clusters:
+  - name: "production"
+    address: "tetragon.prod.example.com:54321"
+    timeout: "30s"
+    priority: 1
+    auth:
+      type: "tls"
+      tls:
+        cert_file: "/etc/certs/prod-client.crt"
+        key_file: "/etc/certs/prod-client.key"
+        ca_file: "/etc/certs/prod-ca.crt"
+        server_name: "tetragon.prod.example.com"
+    labels:
+      environment: "production"
+      region: "us-west-2"
+      criticality: "high"
+
+  - name: "staging"
+    address: "tetragon.staging.example.com:54321"
+    timeout: "25s"
+    priority: 2
+    auth:
+      type: "mtls"
+      tls:
+        cert_file: "/etc/certs/staging-client.crt"
+        key_file: "/etc/certs/staging-client.key"
+        ca_file: "/etc/certs/staging-ca.crt"
+        server_name: "tetragon.staging.example.com"
+    labels:
+      environment: "staging"
+      region: "us-east-1"
+      criticality: "medium"
+
+  - name: "development"
+    address: "tetragon.dev.example.com:54321"
+    timeout: "20s"
+    priority: 3
+    auth:
+      type: "none"
+      insecure_skip_verify: true
+    labels:
+      environment: "development"
+      region: "us-central1"
+      criticality: "low"
+
+mcp:
+  address: ":8080"
+  security:
+    allowed_origins:
+      - "https://api.example.com"
+      - "https://admin.example.com"
+      - "http://localhost:3000"  # for development
+    enable_cors: true
+    trusted_proxies:
+      - "10.0.0.0/8"
+      - "172.16.0.0/12"
+      - "192.168.0.0/16"
+    rate_limit_rps: 50
+    max_request_size_mb: 2
+
+events:
+  buffer_size: 50000
+  retention_seconds: 7200
+
+log:
+  level: "info"

@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: tetragon
+  namespace: tetragon-mcp
+  labels:
+    app: tetragon
+spec:
+  selector:
+    matchLabels:
+      app: tetragon
+  template:
+    metadata:
+      labels:
+        app: tetragon
+    spec:
+      serviceAccountName: tetragon
+      hostPID: true
+      hostNetwork: true
+      securityContext: {}
+      containers:
+      - name: tetragon
+        image: quay.io/cilium/tetragon:v1.0.0
+        command:
+        - /usr/bin/tetragon
+        args:
+        - --export-filename=stdout
+        - --export-rate-limit=-1
+        - --server-address=0.0.0.0:54321
+        - --disable-kprobe-multi
+        - --log-level=info
+        env:
+        - name: NODE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: TETRAGON_EXPORT_FILENAME
+          value: "stdout"
+        - name: TETRAGON_EXPORT_RATE_LIMIT
+          value: "-1"
+        - name: TETRAGON_SERVER_ADDRESS
+          value: "0.0.0.0:54321"
+        ports:
+        - containerPort: 54321
+          name: grpc
+          protocol: TCP
+        - containerPort: 2112
+          name: metrics
+          protocol: TCP
+        securityContext:
+          privileged: true
+        volumeMounts:
+        - name: sys-kernel-btf
+          mountPath: /sys/kernel/btf
+          readOnly: true
+        - name: sys-kernel-debug
+          mountPath: /sys/kernel/debug
+          readOnly: true
+        - name: proc
+          mountPath: /host/proc
+          readOnly: true
+        - name: os-release
+          mountPath: /etc/os-release
+          readOnly: true
+        - name: tetragon-config
+          mountPath: /etc/tetragon
+          readOnly: true
+        resources:
+          limits:
+            memory: 1Gi
+            cpu: 500m
+          requests:
+            memory: 256Mi
+            cpu: 100m
+      volumes:
+      - name: sys-kernel-btf
+        hostPath:
+          path: /sys/kernel/btf
+          type: DirectoryOrCreate
+      - name: sys-kernel-debug
+        hostPath:
+          path: /sys/kernel/debug
+          type: DirectoryOrCreate
+      - name: proc
+        hostPath:
+          path: /proc
+          type: Directory
+      - name: os-release
+        hostPath:
+          path: /etc/os-release
+          type: File
+      - name: tetragon-config
+        configMap:
+          name: tetragon-config
+          optional: true
+      tolerations:
+      - operator: Exists
+        effect: NoSchedule
+      - operator: Exists
+        effect: NoExecute
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tetragon
+  namespace: tetragon-mcp
+  labels:
+    app: tetragon
+spec:
+  selector:
+    app: tetragon
+  ports:
+  - name: grpc
+    port: 54321
+    targetPort: 54321
+    protocol: TCP
+  - name: metrics
+    port: 2112
+    targetPort: 2112
+    protocol: TCP
+  type: ClusterIP

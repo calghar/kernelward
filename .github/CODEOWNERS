@@ -1,0 +1,19 @@
+# Global code owners
+* calghar
+
+# API and core types
+/api/ calghar
+/pkg/mcp/ calghar
+
+# Deployment and infrastructure
+/install/ calghar
+/.github/ calghar
+/Makefile calghar
+
+# Documentation
+/docs/ calghar
+README.md calghar
+
+# Security sensitive files
+/.github/workflows/ calghar
+/install/helm/ calghar

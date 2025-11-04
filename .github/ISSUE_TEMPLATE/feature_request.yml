@@ -1,0 +1,158 @@
+name: Feature Request
+description: Suggest a new feature or enhancement for Tetragon MCP Server
+title: "[FEATURE] "
+labels: ["enhancement", "triage"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a new feature! Please provide as much detail as possible to help understand your request.
+
+  - type: checkboxes
+    id: pre-check
+    attributes:
+      label: Pre-submission Checklist
+      description: Please confirm you have completed these steps
+      options:
+        - label: I have searched existing issues and discussions to ensure this is not a duplicate
+          required: true
+        - label: I have read the project roadmap and this feature is not already planned
+          required: true
+        - label: I have considered if this could be implemented as a separate tool or integration
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this feature solve? What is the current limitation?
+      placeholder: |
+        Currently, I cannot...
+        This makes it difficult to...
+        Users need to...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: A clear and concise description of what you want to happen
+      placeholder: |
+        I would like the ability to...
+        This could work by...
+        The feature should...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: What alternative solutions or workarounds have you considered?
+      placeholder: |
+        I considered...
+        Another approach could be...
+        A workaround is...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority Level
+      description: How important is this feature to you?
+      options:
+        - Critical (blocking my use case)
+        - High (significant improvement to workflow)
+        - Medium (nice to have)
+        - Low (minor improvement)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Feature Scope
+      description: What area of the system does this feature affect?
+      options:
+        - MCP Protocol Implementation
+        - Tetragon Integration
+        - Event Processing
+        - Configuration Management
+        - API/Endpoints
+        - Documentation
+        - Testing/Development
+        - Other (specify in additional context)
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case Examples
+      description: Provide specific examples of how this feature would be used
+      placeholder: |
+        Example 1: When monitoring container deployments...
+        Example 2: While analyzing security events...
+        Example 3: During incident response...
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: What specific functionality should be included? What are the requirements?
+      placeholder: |
+        - [ ] Feature should support...
+        - [ ] Users should be able to...
+        - [ ] Configuration should include...
+        - [ ] API should provide...
+
+  - type: textarea
+    id: technical-considerations
+    attributes:
+      label: Technical Considerations
+      description: Any technical details, constraints, or considerations
+      placeholder: |
+        This might require changes to...
+        We should consider compatibility with...
+        Performance implications might be...
+
+  - type: dropdown
+    id: breaking-change
+    attributes:
+      label: Breaking Change
+      description: Would this feature require breaking changes to existing APIs or behavior?
+      options:
+        - No breaking changes expected
+        - Minor breaking changes (with migration path)
+        - Major breaking changes required
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Add any other context, mockups, diagrams, or examples
+      placeholder: |
+        Additional information...
+        Links to relevant documentation...
+        Examples from other projects...
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      description: Are you willing to help implement this feature?
+      options:
+        - label: I would be willing to work on implementing this feature
+          required: false
+        - label: I can help with testing and validation
+          required: false
+        - label: I can help with documentation
+          required: false
