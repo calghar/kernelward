@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tetragon-mcp
+  namespace: tetragon-mcp
+  labels:
+    app: tetragon-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tetragon-mcp
+  template:
+    metadata:
+      labels:
+        app: tetragon-mcp
+    spec:
+      containers:
+      - name: tetragon-mcp
+        image: tetragon-mcp:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: TETRAGON_MCP_TETRAGON_ADDRESS
+          value: "tetragon.tetragon-mcp.svc.cluster.local:54321"
+        - name: TETRAGON_MCP_LOG_LEVEL
+          value: "debug"
+        command:
+        - ./tetragon-mcp
+        args:
+        - --config=/etc/tetragon-mcp/dev-config.yaml
+        - --log-level=debug
+        resources:
+          limits:
+            memory: 512Mi
+            cpu: 200m
+          requests:
+            memory: 128Mi
+            cpu: 50m
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: config
+          mountPath: /etc/tetragon-mcp
+          readOnly: true
+      volumes:
+      - name: config
+        configMap:
+          name: tetragon-mcp-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tetragon-mcp
+  namespace: tetragon-mcp
+  labels:
+    app: tetragon-mcp
+spec:
+  selector:
+    app: tetragon-mcp
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tetragon-mcp-nodeport
+  namespace: tetragon-mcp
+  labels:
+    app: tetragon-mcp
+spec:
+  selector:
+    app: tetragon-mcp
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    nodePort: 30080
+    protocol: TCP
+  type: NodePort

@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  tetragon-mcp:
+    image: tetragon-mcp:production
+    container_name: tetragon-mcp-prod
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config/production-config.yaml:/etc/tetragon-mcp/config.yaml:ro
+      - ./certs:/etc/certs:ro
+      - tetragon-mcp-logs:/var/log
+    environment:
+      - TETRAGON_MCP_LOG_LEVEL=info
+      - TETRAGON_MCP_EVENTS_BUFFER_SIZE=50000
+      - TETRAGON_MCP_EVENTS_RETENTION_SECONDS=7200
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+    networks:
+      - tetragon-mcp-network
+
+  # Monitoring setup
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: tetragon-mcp-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+    networks:
+      - tetragon-mcp-network
+    profiles:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: tetragon-mcp-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks:
+      - tetragon-mcp-network
+    profiles:
+      - monitoring
+
+volumes:
+  tetragon-mcp-logs:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  tetragon-mcp-network:
+    driver: bridge
