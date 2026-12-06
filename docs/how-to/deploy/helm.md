@@ -57,7 +57,7 @@ networkPolicy:
 ```
 
 ```bash
-helm install kernelward oci://ghcr.io/calghar/charts/kernelward --version 1.0.0 \
+helm install kernelward oci://ghcr.io/calghar/charts/kernelward --version 0.2.0 \
   -n kernelward -f values.yaml
 ```
 

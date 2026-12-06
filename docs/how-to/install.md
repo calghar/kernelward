@@ -6,26 +6,26 @@ kernelward ships as a release binary, a container image and a Helm chart. Pick t
 - Kubernetes: the [Helm chart](deploy/helm.md).
 - Workstation that talks to a remote cluster: the binary, started by the MCP client over stdio.
 
-Tetragon itself is a separate install. kernelward v1.0.0 is built against Tetragon API v1.8.0, and gRPC TLS needs a Tetragon agent at v1.8.0 or later.
+Tetragon itself is a separate install. kernelward v0.2.0 is built against Tetragon API v1.8.0, and gRPC TLS needs a Tetragon agent at v1.8.0 or later.
 
 ## Release binary
 
 Releases carry `tar.gz` archives for Linux and macOS on amd64 and arm64. Replace `linux_amd64` with your platform.
 
 ```bash
-VERSION=1.0.0
+VERSION=0.2.0
 curl -LO https://github.com/calghar/kernelward/releases/download/v${VERSION}/kernelward_${VERSION}_linux_amd64.tar.gz
 tar -xzf kernelward_${VERSION}_linux_amd64.tar.gz kernelward
 sudo install -m 0755 kernelward /usr/local/bin/kernelward
 kernelward version
 ```
 
-The last command prints `1.0.0`.
+The last command prints `0.2.0`.
 
 ## Go toolchain
 
 ```bash
-go install github.com/calghar/kernelward/cmd/kernelward@v1.0.0
+go install github.com/calghar/kernelward/cmd/kernelward@v0.2.0
 ```
 
 This needs Go 1.27 or later. A binary built this way prints `dev` for `kernelward version`, because `go install` sets no version.
@@ -33,8 +33,8 @@ This needs Go 1.27 or later. A binary built this way prints `dev` for `kernelwar
 ## Container image
 
 ```bash
-docker pull ghcr.io/calghar/kernelward:v1.0.0
-docker run --rm ghcr.io/calghar/kernelward:v1.0.0 version
+docker pull ghcr.io/calghar/kernelward:v0.2.0
+docker run --rm ghcr.io/calghar/kernelward:v0.2.0 version
 ```
 
 The image runs as uid 65532 and starts `serve --transport http --listen :8080` by default. That bind is not loopback, so the container refuses to start without a tokens file or `server.auth.disabled: true`. The [compose guide](deploy/compose.md) sets both up. In production, pin the image by its `sha256` digest.
@@ -49,7 +49,7 @@ The chart renders with its defaults, but the pod exits at startup until two valu
 Create both Secrets first, as the [Helm guide](deploy/helm.md) shows, then install:
 
 ```bash
-helm install kernelward oci://ghcr.io/calghar/charts/kernelward --version 1.0.0 \
+helm install kernelward oci://ghcr.io/calghar/charts/kernelward --version 0.2.0 \
   --namespace kernelward \
   --set auth.existingSecret=kernelward-tokens \
   --set tetragon.tls.existingSecret=kernelward-tetragon-client \

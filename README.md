@@ -39,10 +39,10 @@ The [architecture page](docs/explanation/architecture.md) explains each part.
 
 | Form | Command |
 |---|---|
-| Binary | `curl -LO https://github.com/calghar/kernelward/releases/download/v1.0.0/kernelward_1.0.0_linux_amd64.tar.gz` |
-| Go | `go install github.com/calghar/kernelward/cmd/kernelward@v1.0.0` |
-| Image | `docker pull ghcr.io/calghar/kernelward:v1.0.0` |
-| Helm | `helm install kernelward oci://ghcr.io/calghar/charts/kernelward --version 1.0.0` |
+| Binary | `curl -LO https://github.com/calghar/kernelward/releases/download/v0.2.0/kernelward_0.2.0_linux_amd64.tar.gz` |
+| Go | `go install github.com/calghar/kernelward/cmd/kernelward@v0.2.0` |
+| Image | `docker pull ghcr.io/calghar/kernelward:v0.2.0` |
+| Helm | `helm install kernelward oci://ghcr.io/calghar/charts/kernelward --version 0.2.0` |
 
 The [install guide](docs/how-to/install.md) covers every platform and the signature checks.
 
