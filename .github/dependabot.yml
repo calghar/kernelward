@@ -18,3 +18,15 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+  - package-ecosystem: gomod
+    directory: /website
+    schedule: { interval: weekly }
+    groups:
+      docs-site-go:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /website
+    schedule: { interval: weekly }
+    groups:
+      docs-site-npm:
+        patterns: ["*"]

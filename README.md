@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+  <img src="assets/logo.svg" alt="kernelward logo" width="120">
+</picture>
+
 # kernelward
 
 Read-only MCP server that gives LLM clients the runtime-security events of Cilium Tetragon.
@@ -70,6 +75,8 @@ The [kind tutorial](docs/tutorials/first-run-on-kind.md) continues from here and
 A new tool is one file under `internal/tools` and one catalog line. The [tool guide](docs/how-to/add-a-tool.md) has the steps and the review checklist.
 
 ## Documentation
+
+The [documentation site](https://calghar.github.io/kernelward/) publishes these pages with navigation and search.
 
 - [Tutorial](docs/tutorials/first-run-on-kind.md), for a first run: kernelward and Tetragon on a local kind cluster.
 - [How-to guides](docs/how-to/install.md), for operators: [clients](docs/how-to/clients/README.md), [Helm](docs/how-to/deploy/helm.md), [compose](docs/how-to/deploy/compose.md), [systemd](docs/how-to/deploy/systemd.md), [EKS](docs/how-to/cloud/eks.md), [GKE](docs/how-to/cloud/gke.md), [AKS](docs/how-to/cloud/aks.md), [mTLS to Tetragon](docs/how-to/mtls-to-tetragon.md) and [troubleshooting](docs/how-to/troubleshooting.md).

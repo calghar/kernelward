@@ -1,0 +1,65 @@
+name: Docs
+
+on:
+  pull_request:
+    paths: [docs/**, website/**, assets/**, Makefile, README.md, .github/workflows/docs.yml]
+  push:
+    branches: [main]
+    paths: [docs/**, website/**, assets/**, Makefile, README.md, .github/workflows/docs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Main runs queue whole, so an older build never deploys after a newer one; each PR gets its own group.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('docs-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Neither project publishes attestations, so each download is checked against the SHA-256 from its release.
+env:
+  HUGO_VERSION: 0.171.1
+  HUGO_SHA256: fafdf1a78bb49fcf477407e11cb5a4e746cb819aeb870e80253b9e3a6be3537f
+  LYCHEE_VERSION: 0.24.2
+  LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version-file: website/go.mod, cache: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: website/.nvmrc, package-manager-cache: false }
+      - name: Install Hugo and lychee
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLo hugo.tar.gz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSLo lychee.tar.gz "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          printf '%s  hugo.tar.gz\n%s  lychee.tar.gz\n' "$HUGO_SHA256" "$LYCHEE_SHA256" | sha256sum -c -
+          mkdir bin
+          tar -xzf hugo.tar.gz -C bin hugo
+          tar -xzf lychee.tar.gz -C bin --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: website
+      - run: make docs-check
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with: { path: website/public }
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

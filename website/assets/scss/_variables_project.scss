@@ -1,0 +1,12 @@
+// kernelward palette (design D7): graphite, slate, amber, ember, teal, mist.
+$primary: #2b3340;
+$secondary: #ffb000;
+$dark: #14181f;
+$info: #19c3b1;
+$warning: #ff6a13;
+$light: #f3f5f7;
+
+$body-bg-dark: #14181f;
+// Ember and amber fail 4.5:1 text contrast on white, so light-mode links use darkened ember.
+$link-color: #a84400;
+$link-color-dark: #ffb000;

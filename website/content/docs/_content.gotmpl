@@ -1,0 +1,36 @@
+{{- $nav := hugo.Data.nav }}
+{{- $weights := dict }}
+{{- range $i, $p := $nav.order }}
+  {{- $weights = merge $weights (dict $p (add $i 1)) }}
+{{- end }}
+
+{{- $pages := slice }}
+{{- range $path, $title := $nav.sections }}
+  {{- $pages = $pages | append (dict "path" $path "kind" "section" "title" $title) }}
+{{- end }}
+{{- range $r := resources.Match "repo/docs/**.md" }}
+  {{- $src := $r.Name | strings.TrimPrefix "/" | strings.TrimPrefix "repo/" }}
+  {{- $path := $src | strings.TrimPrefix "docs/" | strings.TrimSuffix ".md" }}
+  {{- $kind := "page" }}
+  {{- if eq (path.Base $path) "README" }}
+    {{- $path = path.Dir $path }}
+    {{- $kind = "section" }}
+  {{- end }}
+  {{- with findRESubmatch `\A# (.+)` $r.Content 1 }}
+    {{- $pages = $pages | append (dict
+      "path" $path "kind" $kind "title" (index . 0 1)
+      "params" (dict "source" $src "body_class" "kw-doc")
+      "content" (dict "mediaType" "text/markdown" "value" (replaceRE `\A# .+\n?` "" $r.Content 1))
+    ) }}
+  {{- else }}
+    {{- errorf "%s does not start with a first-level heading" $src }}
+  {{- end }}
+{{- end }}
+
+{{- range $p := $pages }}
+  {{- with index $weights $p.path }}
+    {{- $.AddPage (merge $p (dict "weight" .)) }}
+  {{- else }}
+    {{- errorf "data/nav.yaml order is missing %s" $p.path }}
+  {{- end }}
+{{- end }}

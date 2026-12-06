@@ -1,0 +1,6 @@
+// Four Diataxis cards share one row; Docsy's feature block is sized for three.
+@include media-breakpoint-up(lg) {
+  .td-home .td-box .col-lg-4 {
+    width: 25%;
+  }
+}
