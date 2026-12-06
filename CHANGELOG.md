@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Added the maintainer's ORCID to `CITATION.cff`
 
+### Changed
+
+- Changed the copyright holder in `LICENSE` from "Tetragon MCP Server Contributors" to "The kernelward contributors"
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
