@@ -1,9 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-  <img src="assets/logo.svg" alt="kernelward logo" width="120">
-</picture>
-
-# kernelward
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" alt="kernelward logo" width="64" align="absmiddle"></picture> kernelward
 
 Read-only MCP server that gives LLM clients the runtime-security events of Cilium Tetragon.
 
