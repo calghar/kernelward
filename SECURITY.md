@@ -2,11 +2,11 @@
 
 ## Supported versions
 
-Security fixes land in the 1.x line.
+Security fixes land in the latest 0.x minor release.
 
 | Version | Supported |
 | --- | --- |
-| 1.x | Yes |
+| 0.2.x | Yes |
 | 0.1.0-beta | No |
 
 ## Reporting

@@ -31,7 +31,7 @@ Go 1.27 is the floor, set by `cilium/tetragon/api` v1.8.0.
 - Log with `log/slog` and an injected `*slog.Logger`, written to stderr.
 - Errors wrap with `fmt.Errorf("verb noun: %w", err)`.
 - The server never calls a Tetragon write RPC: no `AddTracingPolicy`, `DeleteTracingPolicy`, `Enable/Disable/ConfigureTracingPolicy`, `SetDebug`, `RuntimeHook` or sensor mutation.
-- Tool names, arguments, config keys, CLI flags, Helm values and the image name are stable within 1.x. A change to one needs an issue first (`GOVERNANCE.md`).
+- Tool names, arguments, config keys, CLI flags, Helm values and the image name are stable within a 0.x minor version. A change to one needs an issue first (`GOVERNANCE.md`).
 - Config loads with `KnownFields(true)`, so an unknown key fails.
 - Tool output is one text block. Tools register an input schema only.
 - Ponytail applies to code: the smallest change that solves the task, no speculative abstraction. It never applies to tests, error paths or an approved requirement.

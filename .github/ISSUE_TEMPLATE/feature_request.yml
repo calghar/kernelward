@@ -57,7 +57,7 @@ body:
     id: breaking
     attributes:
       label: Effect on the tool contract
-      description: Tool names, arguments, config keys, CLI flags and Helm values are stable within 1.x
+      description: Tool names, arguments, config keys, CLI flags and Helm values are stable within a 0.x minor version
       options:
         - No change to the contract
         - Adds an optional argument, key or value

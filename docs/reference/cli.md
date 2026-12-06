@@ -1,6 +1,6 @@
 # CLI reference
 
-This page describes the `kernelward` binary at v1.0.0. The [configuration reference](config.md) covers the YAML file that `--config` names.
+This page describes the `kernelward` binary at v0.2.0. The [configuration reference](config.md) covers the YAML file that `--config` names.
 
 ## Synopsis
 
@@ -31,7 +31,7 @@ Only flags given on the command line override the file. An unset flag leaves the
 
 Logs always go to stderr. On the stdio transport, stdout carries only JSON-RPC messages.
 
-A configuration error stops the process before any connection opens. Two examples from v1.0.0:
+A configuration error stops the process before any connection opens. Two examples from v0.2.0:
 
 ```text
 $ kernelward serve --transport http --listen 0.0.0.0:8080
@@ -58,7 +58,7 @@ kernelward healthcheck: get http://127.0.0.1:8080/readyz: status 503
 
 ## `version`
 
-`version` prints the build version and exits 0. A release build prints the tag without the leading `v`, for example `1.0.0`. A build without `-ldflags "-X main.version=..."` prints `dev`.
+`version` prints the build version and exits 0. A release build prints the tag without the leading `v`, for example `0.2.0`. A build without `-ldflags "-X main.version=..."` prints `dev`.
 
 ## Environment
 

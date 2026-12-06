@@ -131,9 +131,9 @@ At `debug`, the server logs every tool call with its name, duration and error st
 
 ## Migrate from v0.1.0-beta
 
-The v0.1.0-beta configuration does not load in v1.0.0. Its keys map as follows.
+The v0.1.0-beta configuration does not load in v0.2.0. Its keys map as follows.
 
-| v0.1.0-beta key | v1.0.0 |
+| v0.1.0-beta key | v0.2.0 |
 |---|---|
 | `clusters[].address` | One entry in `tetragon.targets`. Use a `dns:///` target to reach every agent of a cluster. |
 | `clusters[].name` | `cluster`. One server serves one cluster. |

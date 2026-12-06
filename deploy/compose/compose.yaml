@@ -8,7 +8,7 @@
 # Publishes on loopback only; put a TLS reverse proxy in front. Pin the image by digest once released.
 services:
   kernelward:
-    image: ghcr.io/calghar/kernelward:${KERNELWARD_VERSION:-v1.0.0}
+    image: ghcr.io/calghar/kernelward:${KERNELWARD_VERSION:-v0.2.0}
     command: ["serve", "--config", "/etc/kernelward/config.yaml", "--transport", "http", "--listen", ":8080"]
     user: "65532:65532"
     group_add: ["${TETRAGON_SOCKET_GID:-65532}"]

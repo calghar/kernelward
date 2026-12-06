@@ -19,7 +19,7 @@ Any other change can open directly as a pull request. The test and style bar is 
 
 ## Compatibility
 
-Releases follow semantic versioning. The items in the list above stay stable within a major version, and a breaking change ships only in a new major version.
+Releases follow semantic versioning. Before 1.0, the items in the list above stay stable within a minor version, and a breaking change ships only in a new minor version, never in a patch release. From 1.0, a breaking change ships only in a new major version.
 
 ## Becoming a maintainer
 

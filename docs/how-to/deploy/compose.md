@@ -54,7 +54,7 @@ A client on the same host uses `http://127.0.0.1:8080/mcp` with the header `Auth
 
 ## Pin the version
 
-The compose file uses `ghcr.io/calghar/kernelward:${KERNELWARD_VERSION:-v1.0.0}`. Set `KERNELWARD_VERSION` to choose a release, or replace the tag with a digest once you have verified the image, as [install](../install.md#verify-a-release) describes.
+The compose file uses `ghcr.io/calghar/kernelward:${KERNELWARD_VERSION:-v0.2.0}`. Set `KERNELWARD_VERSION` to choose a release, or replace the tag with a digest once you have verified the image, as [install](../install.md#verify-a-release) describes.
 
 ## Hardening already in the file
 
