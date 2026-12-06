@@ -93,3 +93,6 @@ kubeconfig*
 
 # Local spec-driven planning (never pushed)
 op*
+
+# Local agent configuration
+/.claude/
