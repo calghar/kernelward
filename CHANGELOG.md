@@ -7,20 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.2.0-rc.2] - 2026-12-06
-
-### Fixed
-
-- Fixed the release chart job failing to sign the Helm chart with `UNAUTHORIZED`; the job now logs cosign in to `ghcr.io`
-
-## [0.2.0-rc.1] - 2026-12-06
+## [0.2.0] - 2026-12-06
 
 ### Added
 
 - Added a documentation site at https://calghar.github.io/kernelward/, built with Hugo and Docsy from `docs/`
 - Added the kernelward logo in `assets/`, shown in the README, the docs site navbar and landing page, and as the site favicon
 - Added CI checks that every action is pinned by commit SHA, the image runs as a non-zero uid with digest-pinned bases, and the chart renders `readOnlyRootFilesystem: true`
-
 - Added seven read-only MCP tools: `tetragon_overview`, `search_events`, `get_event`, `process_tree`, `summarize_activity`, `notable_activity` and `list_tracing_policies`
 - Added the official `modelcontextprotocol/go-sdk` v1.9.0 with MCP spec 2026-07-28 and negotiation down to 2024-11-05 clients
 - Added a stateless Streamable HTTP transport at `/mcp` with `/livez` and `/readyz` endpoints
@@ -86,7 +79,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Added a Helm chart, Kubernetes manifests, Docker Compose files and kind manifests for local development
 - Added CI and release workflows for Go 1.24 builds, including a Windows binary
 
-[Unreleased]: https://github.com/calghar/kernelward/compare/v0.2.0-rc.2...HEAD
-[0.2.0-rc.2]: https://github.com/calghar/kernelward/compare/v0.2.0-rc.1...v0.2.0-rc.2
-[0.2.0-rc.1]: https://github.com/calghar/kernelward/compare/v0.1.0-beta...v0.2.0-rc.1
+[Unreleased]: https://github.com/calghar/kernelward/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/calghar/kernelward/compare/v0.1.0-beta...v0.2.0
 [0.1.0-beta]: https://github.com/calghar/kernelward/releases/tag/v0.1.0-beta
