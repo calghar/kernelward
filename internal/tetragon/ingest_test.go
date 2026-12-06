@@ -370,6 +370,8 @@ func TestReconnectAfterConnectionLossIsBounded(t *testing.T) {
 	in := startIngest(t, tetragonConfig(fake.Addr), st, nil)
 	fake.Push(testutil.Exec(time.Now(), "n", testutil.Proc{Binary: "/before"}))
 	testutil.Eventually(t, waitTimeout, "connected", func() bool { return in.Connected() == 1 })
+	// GetVersion alone marks the agent connected, so /before can still be queued in the fake that Stop discards.
+	testutil.Eventually(t, waitTimeout, "first stored event", func() bool { return len(st.Snapshot()) == 1 })
 
 	fake.Stop()
 	testutil.Eventually(t, waitTimeout, "disconnected", func() bool { return in.Connected() == 0 })
