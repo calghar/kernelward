@@ -7,6 +7,7 @@ authors:
   - family-names: Shaikh
     given-names: Farooq
     alias: calghar
+    orcid: https://orcid.org/0009-0005-3726-5373
 version: 0.2.0
 date-released: '2026-12-06'
 repository-code: https://github.com/calghar/kernelward
