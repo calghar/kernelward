@@ -26,6 +26,8 @@ jobs:
           install-mode: goinstall
       - name: go mod tidy is clean
         run: go mod tidy -diff
+      - name: Every action is pinned by a 40-character commit SHA
+        run: "! grep -rhE '^[[:space:]-]*uses:' .github/workflows | grep -vE '@[0-9a-f]{40}([[:space:]]|$)'"
 
   test:
     runs-on: ubuntu-24.04
@@ -57,7 +59,10 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version: 1.27.x }
       - run: helm lint deploy/helm/kernelward
-      - run: helm template kernelward deploy/helm/kernelward
+      - name: Default render sets readOnlyRootFilesystem
+        run: |
+          helm template kernelward deploy/helm/kernelward --show-only templates/deployment.yaml |
+            grep -q 'readOnlyRootFilesystem: true'
       - name: Binary starts on the config rendered from ci/kind-values.yaml and ci/prod-values.yaml
         run: make chart-config-check
         env:
@@ -73,9 +78,15 @@ jobs:
         with:
           context: .
           push: false
+          load: true
           tags: kernelward:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Image runs as a non-zero uid and every base is digest-pinned
+        run: |
+          uid=$(docker image inspect kernelward:ci --format '{{.Config.User}}' | cut -d: -f1)
+          [[ "$uid" =~ ^[0-9]+$ && "$uid" != 0 ]]
+          ! grep -E '^FROM ' Dockerfile | grep -v '@sha256:'
 
   goreleaser:
     runs-on: ubuntu-24.04
