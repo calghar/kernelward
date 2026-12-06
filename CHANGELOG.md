@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Added a documentation site at https://calghar.github.io/kernelward/, built with Hugo and Docsy from `docs/`
 - Added the kernelward logo in `assets/`, shown in the README, the docs site navbar and landing page, and as the site favicon
+- Added CI checks that every action is pinned by commit SHA, the image runs as a non-zero uid with digest-pinned bases, and the chart renders `readOnlyRootFilesystem: true`
 
 ## [1.0.0] - 2026-12-05
 
