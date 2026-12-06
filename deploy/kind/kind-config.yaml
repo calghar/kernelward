@@ -1,0 +1,8 @@
+# kind cluster for local testing. Needs a Linux host with BTF: Docker Desktop's VM kernel cannot run Tetragon.
+#   kind create cluster --config deploy/kind/kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: kernelward
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5

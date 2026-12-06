@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: Cite this software with the metadata below.
+title: kernelward
+type: software
+abstract: MCP server that gives LLM clients read-only access to Cilium Tetragon runtime-security events, process ancestry and tracing policies.
+authors:
+  - family-names: Shaikh
+    given-names: Farooq
+    alias: calghar
+version: 1.0.0
+date-released: '2026-12-05'
+repository-code: https://github.com/calghar/kernelward
+url: https://github.com/calghar/kernelward
+license: Apache-2.0
+keywords:
+  - mcp
+  - tetragon
+  - ebpf
+  - cilium
+  - runtime security

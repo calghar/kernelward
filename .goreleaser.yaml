@@ -1,0 +1,71 @@
+version: 2
+project_name: kernelward
+
+before:
+  hooks:
+    - go mod tidy -diff
+
+builds:
+  - id: kernelward
+    main: ./cmd/kernelward
+    binary: kernelward
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+      - -X main.version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md, CHANGELOG.md]
+
+checksum:
+  name_template: checksums.txt
+
+docker_digest:
+  name_template: digests.txt
+
+sboms:
+  - artifacts: archive # syft, from the PATH
+
+signs:
+  - cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args: [sign-blob, "--yes", "--bundle=${signature}", "${artifact}"]
+
+# The image compiles from source in the multi-stage Dockerfile; .dockerignore keeps the prebuilt binaries out.
+dockers_v2:
+  - id: kernelward
+    dockerfile: Dockerfile
+    extra_files: [.dockerignore, go.mod, go.sum, cmd, internal]
+    build_args:
+      VERSION: "{{ .Version }}"
+    images: [ghcr.io/calghar/kernelward]
+    tags:
+      - "v{{ .Version }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms: [linux/amd64, linux/arm64]
+    sbom: true
+    labels:
+      org.opencontainers.image.title: kernelward
+      org.opencontainers.image.description: MCP server for Cilium Tetragon
+      org.opencontainers.image.source: https://github.com/calghar/kernelward
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.licenses: Apache-2.0
+      io.modelcontextprotocol.server.name: io.github.calghar/kernelward
+
+docker_signs:
+  - cmd: cosign
+    args: [sign, "--yes", "${artifact}@${digest}"]
+
+changelog:
+  disable: true # notes come from CHANGELOG.md via --release-notes
+
+release:
+  prerelease: auto

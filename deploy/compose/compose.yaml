@@ -1,0 +1,34 @@
+# Single host with Tetragon installed from the package/tarball (agent socket at /var/run/tetragon/tetragon.sock).
+# Setup: cp ../config.example.yaml config.yaml (set server.auth.tokens_file: /run/secrets/kernelward_tokens),
+#        write one bearer token per line to /etc/kernelward/tokens, then `docker compose up -d`.
+# The secret is a bind mount that keeps host ownership, so uid/gid 65532 must be able to read it:
+#   openssl rand -hex 32 | sudo install -D -m 0440 -o root -g 65532 /dev/stdin /etc/kernelward/tokens
+# KERNELWARD_TOKENS_FILE: another path for that file.
+# TETRAGON_SOCKET_GID: numeric group that owns the socket (`stat -c %g /var/run/tetragon/tetragon.sock`).
+# Publishes on loopback only; put a TLS reverse proxy in front. Pin the image by digest once released.
+services:
+  kernelward:
+    image: ghcr.io/calghar/kernelward:${KERNELWARD_VERSION:-v1.0.0}
+    command: ["serve", "--config", "/etc/kernelward/config.yaml", "--transport", "http", "--listen", ":8080"]
+    user: "65532:65532"
+    group_add: ["${TETRAGON_SOCKET_GID:-65532}"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 256
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - /var/run/tetragon:/var/run/tetragon:ro
+      - ./config.yaml:/etc/kernelward/config.yaml:ro
+    secrets: [kernelward_tokens]
+    healthcheck:
+      test: ["CMD", "/kernelward", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+secrets:
+  kernelward_tokens:
+    file: ${KERNELWARD_TOKENS_FILE:-/etc/kernelward/tokens}

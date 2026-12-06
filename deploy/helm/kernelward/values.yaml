@@ -1,0 +1,131 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  registry: ghcr.io
+  repository: calghar/kernelward
+  # Defaults to v<appVersion>. A digest (sha256:...) takes precedence over the tag.
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Each replica opens a GetEvents stream to every Tetragon agent and keeps its own buffer. One replica pages exactly;
+# with more, a cursor used on another replica returns an error and the call is repeated without it.
+replicaCount: 1
+
+# Label stamped on events (config key `cluster`).
+cluster: default
+
+tetragon:
+  # Explicit gRPC targets. Empty = the discovery Service below (dns:///<svc>.<ns>.svc.cluster.local:<grpcPort>).
+  targets: []
+  grpcPort: 54321
+  resolveInterval: 30s
+  # Plaintext gRPC. Dev only; set tetragon.tls.existingSecret for anything else.
+  allowInsecure: false
+  # Client TLS material from an existing Secret with keys tls.crt, tls.key, ca.crt.
+  tls:
+    existingSecret: ""
+    # Auto-generated Tetragon certs use SANs under *.tetragon-grpc.cilium.io.
+    serverName: ""
+  # Tetragon Filter objects (protojson field names) applied to every stream.
+  allow: []
+  deny: []
+  # Headless Service selecting Tetragon agent pods so DNS returns every node. A Service selects pods only in
+  # its own namespace, so it is created in `namespace` (where Tetragon runs), not in the release namespace.
+  discovery:
+    enabled: true
+    namespace: kube-system
+    selector:
+      app.kubernetes.io/name: tetragon
+      app.kubernetes.io/component: agent
+
+store:
+  capacity: 20000
+  retention: 1h
+
+server:
+  allowedOrigins: []
+
+auth:
+  # Existing Secret holding one bearer token per line under `key`; mounted as a file (server.auth.tokens_file).
+  existingSecret: ""
+  key: tokens
+  # Only when a gateway in front authenticates every request.
+  disabled: false
+
+# In-cluster servers usually feed cloud LLM clients, so the chart defaults to `cloud`
+# (the binary's own default is `local`).
+context:
+  profile: cloud
+  # 0 (or 0s) keeps the profile value.
+  maxResponseTokens: 0
+  maxTokens: 0
+  limit: 0
+  maxLimit: 0
+  since: 0s
+  maxArgChars: 0
+  toolsets: []
+
+log:
+  level: info
+  format: json
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+serviceAccount:
+  annotations: {}
+
+service:
+  type: ClusterIP
+  port: 8080
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+pdb:
+  enabled: true
+  maxUnavailable: 1
+
+networkPolicy:
+  enabled: true
+  # Ingress peers on the HTTP port. Empty = any source.
+  ingressFrom: []
+  # Egress peers (ipBlock CIDRs) for Tetragon gRPC. Agents run hostNetwork, so use node CIDRs.
+  tetragonCIDRs: ["0.0.0.0/0"]
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+  tlsSecretName: ""
+
+# Gateway API HTTPRoute.
+httpRoute:
+  enabled: false
+  parentRefs: []
+  hostnames: []

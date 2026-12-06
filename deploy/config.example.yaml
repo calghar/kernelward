@@ -1,0 +1,46 @@
+# kernelward configuration. Unknown keys are rejected at startup. Every key is shown with its default.
+# Used by: `kernelward serve --config deploy/config.example.yaml`, the systemd unit and compose.
+
+# Label stamped on events and shown in the overview.
+cluster: default
+
+tetragon:
+  # gRPC targets. unix:///path for a local agent; dns:///host:port re-resolves and streams from every address
+  # (Kubernetes: headless Service); host:port for a single agent.
+  targets: ["unix:///var/run/tetragon/tetragon.sock"]
+  resolve_interval: 30s
+  # Plaintext gRPC to a TCP target. Dev only.
+  allow_insecure: false
+  # Client TLS / mTLS for TCP targets. Auto-generated Tetragon certs have SANs under *.tetragon-grpc.cilium.io,
+  # so server_name must be e.g. kernelward.tetragon-grpc.cilium.io.
+  tls: {ca_file: "", cert_file: "", key_file: "", server_name: ""}
+  # Tetragon Filter objects (protojson field names) applied to every stream. Example: [{namespace: [prod]}]
+  allow: []
+  deny: []
+
+store:
+  capacity: 20000
+  retention: 1h
+
+server:
+  transport: stdio                 # stdio | http
+  listen: 127.0.0.1:8080
+  # Extra trusted browser origins (Origin header check).
+  allowed_origins: []
+  auth:
+    # File with one bearer token per line. Required on non-loopback binds unless `disabled` is true.
+    tokens_file: ""
+    # Only when a gateway in front authenticates every request.
+    disabled: false
+
+context:
+  profile: local                   # local | cloud
+  max_response_tokens: 0           # server ceiling; 0 = profile default
+  max_tokens: 0                    # per-call max_tokens default; 0 = profile default
+  limit: 0                         # per-call row limit default; 0 = profile default
+  max_limit: 0                     # largest accepted limit; 0 = profile default
+  since: 0s                        # default look-back window; 0s = profile default
+  max_arg_chars: 0                 # argument cut length; 0 = profile default
+  toolsets: []                     # empty = profile default
+
+log: {level: info, format: text}   # format: text | json

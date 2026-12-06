@@ -1,0 +1,19 @@
+# kind: plaintext gRPC to Tetragon installed with deploy/tetragon-values/kind.yaml; no auth (port-forward only).
+replicaCount: 1
+image:
+  repository: kernelward
+  registry: docker.io/library
+  tag: dev
+  pullPolicy: Never
+tetragon:
+  allowInsecure: true
+auth:
+  disabled: true
+context:
+  profile: local
+log:
+  format: text
+pdb:
+  enabled: false
+networkPolicy:
+  enabled: false

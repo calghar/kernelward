@@ -1,148 +1,57 @@
-<!-- markdownlint-disable MD040-->
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-Security patches are released for supported versions based on severity.
+Security fixes land in the 1.x line.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
-| < 1.0   | :x:                |
+| Version | Supported |
+| --- | --- |
+| 1.x | Yes |
+| 0.1.0-beta | No |
 
-## Reporting a Vulnerability
+## Reporting
 
-**Please do not report security vulnerabilities through public GitHub issues.**
+Reports use GitHub private vulnerability reporting:
 
-Report security vulnerabilities by email to: **<farooqshaikh36@gmail.com>**
+<https://github.com/calghar/kernelward/security/advisories/new>
 
-### What to Include
+A public issue is not the channel for a vulnerability. A useful report names the affected version, the deployment (stdio, HTTP, Helm, compose), the steps to reproduce and the impact.
 
-- **Description**: Clear description of the vulnerability
-- **Impact**: What an attacker could achieve
-- **Reproduction**: Step-by-step instructions to reproduce
-- **Proof of Concept**: Minimal PoC if possible
-- **Environment**: Affected versions, OS, configurations
-- **Mitigation**: Any workarounds you've identified
+## Response targets
 
-### Response Timeline
+These are targets, not guarantees.
 
-- **Initial Response**: Within 48 hours
-- **Status Updates**: Every 3-5 days until resolution
-- **Resolution**: Varies based on complexity and severity
+- Acknowledgement within 5 working days.
+- Assessment within 14 days.
+- Coordinated disclosure within 90 days of acknowledgement, or sooner when a fix ships. The reporter and the maintainer can agree on another window.
 
-Credit will be provided in security advisories unless you prefer anonymity.
+The advisory credits the reporter unless the reporter asks for anonymity.
 
-## Security Configuration
+## Scope
 
-### Production Deployment Checklist
+kernelward is read-only against Tetragon. It reads events, process ancestry and tracing policies, and it calls no Tetragon RPC that changes state. Authentication is a static bearer token list checked in constant time. OAuth and JWT validation belong to a gateway in front of the server.
 
-Before deploying to production:
+In scope:
 
-- [ ] Set `ENVIRONMENT=production` environment variable
-- [ ] Configure specific `allowed_origins` (no wildcards)
-- [ ] Set `enable_cors` appropriately
-- [ ] Configure `trusted_proxies` list if behind load balancer
-- [ ] Use TLS for all Tetragon cluster connections
-- [ ] Never use `insecure_skip_verify: true`
-- [ ] Never use `auth.type: "none"` for production clusters
-- [ ] Set appropriate `rate_limit_rps` based on expected load
-- [ ] Configure log level to "info" or "warn" (not "debug")
-- [ ] Set up monitoring and alerting
-- [ ] Implement backup strategy if needed
-- [ ] Review disaster recovery procedures
+- The `kernelward` binary and the code under `cmd/` and `internal/`.
+- Bypass of bearer-token authentication or origin checks on the HTTP transport.
+- A path that makes kernelward call a write RPC on Tetragon.
+- Disclosure of data beyond what the configured `tetragon.allow` and `tetragon.deny` filters permit.
+- The container image, the Helm chart under `deploy/helm/kernelward` and the release pipeline in `.github/workflows/`.
 
-### Best Practices
+Out of scope:
 
-**Configuration Security:**
+- A vulnerability in Tetragon, Cilium, an MCP client or a gateway. Those go to their own projects.
+- Content of a Tetragon event. Process arguments and file paths come from the monitored workloads and can be hostile text, so an MCP client must treat tool output as untrusted data.
+- Denial of service by a client that holds a valid token.
+- A deployment that disables authentication on a non-loopback bind through `server.auth.disabled`, which is a documented opt-out.
 
-- Never use `insecure_skip_verify: true` in production
-- Restrict `allowed_origins` to specific domains (never use "*")
-- Configure `trusted_proxies` if behind a reverse proxy
-- Always use TLS for Tetragon cluster connections
+## Hardening
 
-**Network Security:**
-
-- Deploy in a private network or DMZ
-- Use network policies in Kubernetes deployments
-- Implement authentication at reverse proxy layer
-- Use Kubernetes RBAC for service account permissions
-- Require authentication for all MCP API access
-
-**Monitoring:**
-
-- Watch for rate limit violations
-- Alert on authentication failures
-- Monitor event buffer size and retention
-- Track unusual query patterns
-
-## Security Features
-
-### Current Security Measures
-
-- **Input Validation**: All MCP requests validated
-- **Error Handling**: Errors don't expose sensitive information
-- **Docker Security**: Non-root containers with minimal privileges
-- **gRPC Security**: Secure communication with Tetragon
-- **Rate Limiting**: Configurable per-IP rate limiting
-
-### Planned Enhancements
-
-- Token-based authentication for MCP clients
-- HTTPS/TLS encryption for MCP communication
-- Comprehensive audit logging
-
-## Known Security Considerations
-
-### Tetragon Integration
-
-- **Privileged Access**: Tetragon requires privileged kernel access
-- **Data Sensitivity**: Security events may contain sensitive system information
-- **Network Exposure**: Secure gRPC communication in production
-
-### MCP Protocol
-
-- **Data Exposure**: Security events exposed via HTTP API
-  - Ensure proper access controls
-  - Consider data sensitivity when exposing to LLMs
-  - Implement request logging for audit trails
-- **Rate Limiting**: Built-in rate limiter (default: 100 req/s per IP)
-  - Adjust based on expected load
-  - Consider additional limiting at reverse proxy
-- **Authentication**: No built-in MCP-level authentication
-  - Implement at reverse proxy/API gateway (recommended)
-  - Use OAuth2, mTLS, or API keys at proxy layer
-- **CORS Protection**: Configurable CORS settings
-  - Wildcard origins blocked in production mode
-  - Specify exact allowed origins
-
-### Container Security
-
-- **Host Access**: Tetragon container requires host-level access
-- **Volume Mounts**: Sensitive host directories are mounted
-- **Network**: Host networking required for Tetragon
-
-## Vulnerability Disclosure
-
-### Process
-
-1. Private disclosure by security researchers
-2. Verification and assessment
-3. Fix development and testing
-4. Public disclosure with credit
-5. Patch release for affected versions
-
-### Timeline
-
-- **Critical**: 7-14 days from verification to patch
-- **High**: 30 days from verification to patch
-- **Medium/Low**: 60-90 days from verification to patch
-
-## Contact
-
-- **General Questions**: GitHub Discussions
-- **Bug Reports**: GitHub Issues (non-security bugs only)
-
----
-
-**Note**: Security is a shared responsibility. Follow security best practices and keep your installation updated.
+- The HTTP transport binds to `127.0.0.1` by default. A non-loopback bind needs a tokens file in `server.auth.tokens_file`, or a gateway with `server.auth.disabled` set.
+- Tokens come from a mounted Secret, one per client, so a single token can be rotated.
+- `server.allowed_origins` lists the browser origins that cross-origin protection treats as trusted. Any other origin is subject to the standard library check.
+- The connection to Tetragon uses mTLS through `tetragon.tls`. `tetragon.allow_insecure` stays `false` outside a local socket.
+- `tetragon.allow` and `tetragon.deny` push filters into the Tetragon request, which limits what the server ever holds. The store is in memory and keeps events for the `store.retention` window.
+- The container runs as uid 65532 and the Helm chart sets a restrictive security context.
+- A release carries a keyless cosign signature, an SBOM and build provenance. The documentation shows the verification commands.

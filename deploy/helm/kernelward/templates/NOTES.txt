@@ -1,0 +1,29 @@
+kernelward {{ .Chart.AppVersion }} deployed. MCP endpoint: http://{{ include "kernelward.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}/mcp
+Local access: kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "kernelward.fullname" . }} 8080:{{ .Values.service.port }}
+{{- $targets := include "kernelward.targets" . | fromJsonArray }}
+{{- $remote := list }}
+{{- range $targets }}
+{{- if not (or (hasPrefix "unix:///" .) (hasPrefix "127." .) (hasPrefix "localhost:" .) (hasPrefix "[::1]:" .)) }}
+{{- $remote = append $remote . }}
+{{- end }}
+{{- end }}
+{{- $needAuth := and (not .Values.auth.existingSecret) (not .Values.auth.disabled) }}
+{{- $needTLS := and $remote (not .Values.tetragon.tls.existingSecret) (not .Values.tetragon.allowInsecure) }}
+{{- if or $needAuth $needTLS }}
+
+ACTION REQUIRED: the pod exits at startup until these values are set:
+{{- if $needAuth }}
+- auth.existingSecret: a Secret with one bearer token per line under key "{{ .Values.auth.key }}". The chart binds :8080,
+  which is not loopback. Set auth.disabled=true instead only when a gateway authenticates every request.
+{{- end }}
+{{- if $needTLS }}
+- tetragon.tls.existingSecret: a Secret with tls.crt, tls.key and ca.crt for mTLS to {{ join ", " $remote }}.
+  With the Tetragon chart certificate, also set tetragon.tls.serverName. Set tetragon.allowInsecure=true instead
+  only on a test cluster.
+{{- end }}
+{{- end }}
+{{- if .Values.tetragon.discovery.enabled }}
+
+Headless Service {{ include "kernelward.discoveryName" . }} was created in namespace {{ .Values.tetragon.discovery.namespace }}.
+It resolves only if Tetragon exposes gRPC on TCP port {{ .Values.tetragon.grpcPort }} (see deploy/tetragon-values/).
+{{- end }}

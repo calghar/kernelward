@@ -1,0 +1,35 @@
+# Production: mTLS to Tetragon (deploy/tetragon-values/mtls.yaml), tokens from a Secret, exposed via Gateway API.
+# Create the Secrets first:
+#   kubectl create secret generic kernelward-tokens --from-file=tokens="$HOME/.config/kernelward/tokens"
+#   (cert-manager Certificate "kernelward-tetragon-client" -> Secret with tls.crt, tls.key, ca.crt)
+# Two replicas for availability; a page request that lands on the other replica returns a cursor error.
+replicaCount: 2
+cluster: prod-eu
+tetragon:
+  tls:
+    existingSecret: kernelward-tetragon-client
+    serverName: kernelward.tetragon-grpc.cilium.io
+  discovery:
+    namespace: kube-system
+  allow:
+    - namespace: [prod]
+auth:
+  existingSecret: kernelward-tokens
+networkPolicy:
+  tetragonCIDRs: ["10.0.0.0/16"]
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: gateway-system
+httpRoute:
+  enabled: true
+  hostnames: [kernelward.example.com]
+  parentRefs:
+    - {name: public-gateway, namespace: gateway-system}
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: ScheduleAnyway
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: kernelward

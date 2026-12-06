@@ -1,0 +1,19 @@
+# Upstream cilium/tetragon chart v1.8.0: gRPC over TCP with mTLS (server TLS flags are new in v1.8.0).
+#   helm install tetragon cilium/tetragon --version 1.8.0 -n kube-system -f deploy/tetragon-values/mtls.yaml
+# Requires cert-manager and the ClusterIssuer below. Issue the kernelward client certificate from the same issuer
+# into the Secret named by `tetragon.tls.existingSecret` (keys tls.crt, tls.key, ca.crt), with usages: client auth.
+# The auto server cert has SANs under *.tetragon-grpc.cilium.io: set kernelward `tetragon.tls.serverName`
+# to e.g. kernelward.tetragon-grpc.cilium.io.
+tetragon:
+  grpc:
+    address: "0.0.0.0:54321"
+    tls:
+      enabled: true
+      requireClientCert: true
+      auto:
+        enabled: true
+        method: certmanager
+        certManagerIssuerRef:
+          group: cert-manager.io
+          kind: ClusterIssuer
+          name: ca-issuer
