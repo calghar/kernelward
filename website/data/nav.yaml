@@ -1,0 +1,40 @@
+# Sidebar titles of docs/ directories that have no README.md.
+sections:
+  tutorials: Tutorials
+  how-to: How-to guides
+  how-to/deploy: Deploy
+  how-to/cloud: Cloud
+  reference: Reference
+  explanation: Explanation
+
+# Sidebar order: every page path under docs/, without .md; a README.md is its directory.
+order:
+  - tutorials
+  - tutorials/first-run-on-kind
+  - how-to
+  - how-to/install
+  - how-to/clients
+  - how-to/clients/claude-code
+  - how-to/clients/claude-desktop
+  - how-to/clients/cursor
+  - how-to/clients/vscode
+  - how-to/clients/lm-studio
+  - how-to/deploy
+  - how-to/deploy/helm
+  - how-to/deploy/compose
+  - how-to/deploy/systemd
+  - how-to/cloud
+  - how-to/cloud/eks
+  - how-to/cloud/gke
+  - how-to/cloud/aks
+  - how-to/mtls-to-tetragon
+  - how-to/troubleshooting
+  - how-to/add-a-tool
+  - reference
+  - reference/tools
+  - reference/config
+  - reference/cli
+  - explanation
+  - explanation/architecture
+  - explanation/context-budget
+  - explanation/security-model

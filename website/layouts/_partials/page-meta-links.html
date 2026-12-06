@@ -1,0 +1,8 @@
+{{/* Docsy derives these links from .File, which adapter pages lack; params.source names the docs/ file. */ -}}
+{{ with .Params.source -}}
+{{ $repo := printf "%s/%%s/%s/%s" site.Params.github_repo site.Params.github_branch . -}}
+<div class="td-page-meta ms-2 pb-1 pt-2 mb-0">
+  <a href="{{ printf $repo "blob" }}" class="td-page-meta__view" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> {{ T "post_view_this" }}</a>
+  <a href="{{ printf $repo "edit" }}" class="td-page-meta__edit" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square"></i> {{ T "post_edit_this" }}</a>
+</div>
+{{ end -}}

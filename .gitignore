@@ -85,5 +85,11 @@ kubeconfig*
 *.bak
 *.backup
 
+# Docs site build output and npm dependencies
+/website/public/
+/website/resources/
+/website/node_modules/
+/website/.hugo_build.lock
+
 # Local spec-driven planning (never pushed)
 op*

@@ -1,0 +1,34 @@
+{{- $href := .Destination }}
+{{- $u := urls.Parse .Destination }}
+{{- $src := .Page.Params.source }}
+{{- if and $src (hasPrefix .Destination site.BaseURL) }}
+  {{- errorf "%s: link %q: link the docs/ file relatively so the build can check it" $src .Destination }}
+{{- end }}
+{{- if and $src $u.Path (not $u.IsAbs) (not (hasPrefix $u.Path "/")) }}
+  {{- $target := path.Join (path.Dir $src) $u.Path }}
+  {{- $suffix := printf "%s%s" (cond (eq $u.RawQuery "") "" (printf "?%s" $u.RawQuery)) (cond (eq $u.Fragment "") "" (printf "#%s" $u.Fragment)) }}
+  {{- $missing := or (hasPrefix $target "../") (findRE `[*?\[\]{}\\]` $target) }}
+  {{- if and (not $missing) (hasPrefix $target "docs/") (strings.HasSuffix $target ".md") }}
+    {{- $p := $target | strings.TrimPrefix "docs/" | strings.TrimSuffix ".md" }}
+    {{- if eq (path.Base $p) "README" }}{{ $p = path.Dir $p }}{{ end }}
+    {{- $page := and (resources.Get (printf "repo/%s" $target)) (site.GetPage (printf "/docs/%s" $p)) }}
+    {{- with $page }}
+      {{- $href = printf "%s%s" .RelPermalink $suffix }}
+    {{- else }}
+      {{- $missing = true }}
+    {{- end }}
+  {{- else if not $missing }}
+    {{- if resources.Match (printf "repo/%s/**" $target) }}
+      {{- $href = printf "%s/tree/%s/%s%s" site.Params.github_repo site.Params.github_branch $target $suffix }}
+    {{- else if resources.Get (printf "repo/%s" $target) }}
+      {{- $href = printf "%s/blob/%s/%s%s" site.Params.github_repo site.Params.github_branch $target $suffix }}
+    {{- else }}
+      {{- $missing = true }}
+    {{- end }}
+  {{- end }}
+  {{- if $missing }}
+    {{- errorf "%s: link %q: target %s does not exist" $src .Destination $target }}
+  {{- end }}
+{{- end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /**/ -}}

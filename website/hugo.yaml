@@ -1,0 +1,71 @@
+baseURL: https://calghar.github.io/kernelward/
+title: kernelward
+disableKinds: [taxonomy, term, rss]
+enableRobotsTXT: true
+
+module:
+  proxy: direct
+  hugoVersion:
+    extended: true
+    min: 0.171.1
+  imports:
+    - path: github.com/docsy/docsy/theme
+  mounts:
+    - { source: assets, target: assets }
+    # Docsy inlines assets/icons/logo.svg in the dark navbar.
+    - { source: ../assets/logo-dark.svg, target: assets/icons/logo.svg }
+    - { source: static, target: static }
+    - { source: ../assets, target: static/assets }
+    # The repo root, read by the content adapter (docs/) and the link hook (target existence).
+    - source: ..
+      target: assets/repo
+      files:
+        - '! .git/**'
+        - '! website/node_modules/**'
+        - '! website/public/**'
+        - '! website/resources/**'
+        - '! tmp/**'
+        - '! bin/**'
+        - '! dist/**'
+
+# Docsy roots the sidebar at a page's first section, so docs/ pages live in one section and drop it from their URLs.
+permalinks:
+  page:
+    docs: /:sections[1:]/:contentbasename/
+  section:
+    docs: /:sections[1:]/
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  # Docsy's own light and dark Chroma CSS styles the classes.
+  highlight:
+    noClasses: false
+
+menus:
+  main:
+    - name: GitHub
+      url: https://github.com/calghar/kernelward
+      weight: 10
+      pre: <i class="fa-brands fa-github"></i>
+
+params:
+  description: Read-only MCP server that gives LLM clients the runtime-security events of Cilium Tetragon.
+  github_repo: https://github.com/calghar/kernelward
+  github_branch: main
+  offlineSearch: true
+  copyright:
+    authors: The kernelward contributors
+    from_year: 2025
+  ui:
+    navbar_theme: dark
+    showLightDarkModeMenu: true
+    sidebar_menu_compact: true
+    ul_show: 1
+    breadcrumb_disable: false
+  links:
+    developer:
+      - name: GitHub
+        url: https://github.com/calghar/kernelward
+        icon: fa-brands fa-github

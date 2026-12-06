@@ -13,8 +13,14 @@ TETRAGON_CHART_VERSION := 1.8.0
 # The module needs Go 1.27 and goreleaser needs 1.27.4; an older system Go downloads this toolchain.
 export GOTOOLCHAIN ?= go1.27.4
 
+# Docs site tools; .github/workflows/docs.yml pins and verifies both.
+HUGO ?= hugo
+LYCHEE ?= lychee
+SITE := website
+SITE_BASE_PATH := $(shell sed -n 's,^baseURL: https://[^/]*,,p' $(SITE)/hugo.yaml)
+
 .DEFAULT_GOAL := help
-.PHONY: help build test lint fmt vuln tidy-check image helm-lint chart-config-check kind-up kind-down release-check clean
+.PHONY: help build test lint fmt vuln tidy-check image helm-lint chart-config-check kind-up kind-down release-check docs docs-check clean
 
 help: ## List targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-19s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -83,5 +89,26 @@ kind-down: ## Delete the kind cluster
 release-check: ## Validate .goreleaser.yaml
 	go run github.com/goreleaser/goreleaser/v2@$(GORELEASER_VERSION) check
 
+docs: ## Build the docs site into website/public (needs Hugo, Go and `npm ci` in website/)
+	cd $(SITE) && PATH="$$(echo "$(CURDIR)/$(SITE)"/node_modules/sass-embedded-*/dart-sass):$$PATH" \
+	  $(HUGO) --minify --cleanDestinationDir --printPathWarnings --panicOnWarning
+
+# The site serves under $(SITE_BASE_PATH), so lychee maps that prefix back onto website/public.
+docs-check: docs ## Build the docs site, then check its links, one page per docs/ file and the search index
+	$(LYCHEE) --offline --no-progress --no-ignore --include-fragments --index-files index.html \
+	  --root-dir "$(CURDIR)/$(SITE)/public" \
+	  --remap '^(file://.*/$(SITE)/public)$(patsubst %/,%,$(SITE_BASE_PATH))(/|$$) $$1/' $(SITE)/public
+	@set -eu; pub=$(SITE)/public; fail=0; n=0; \
+	index=$$(ls $$pub/offline-search-index.*.json 2>/dev/null) || { echo "$$pub: no search index"; exit 1; }; \
+	for f in $$(cd docs && find . -name '*.md' | sed 's#^\./##'); do \
+	  n=$$((n + 1)); p=$${f%.md}; p=$${p%README}; p=$${p%/}; \
+	  h=$$(head -1 "docs/$$f" | sed -n 's/^# //p'); \
+	  grep -qF "<title>$$h" "$$pub/$$p/index.html" 2>/dev/null || { echo "docs/$$f: no page $$pub/$$p/ titled \"$$h\""; fail=1; }; \
+	  grep -qF "\"ref\":\"$(SITE_BASE_PATH)$$p/\"" "$$index" || { echo "docs/$$f: missing from $$index"; fail=1; }; \
+	done; \
+	built=$$(grep -rlE '<body class="?[^>]*kw-doc' $$pub --include=index.html | wc -l | tr -d ' '); \
+	[ "$$built" -eq "$$n" ] || { echo "$$built docs pages built for $$n files in docs/"; fail=1; }; \
+	[ "$$fail" -eq 0 ] && echo "docs-check: $$n pages, titles, search index and links OK"
+
 clean: ## Remove build output
-	rm -rf bin dist coverage.out
+	rm -rf bin dist coverage.out $(SITE)/public $(SITE)/resources
