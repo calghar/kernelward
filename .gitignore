@@ -18,6 +18,7 @@
 go.work
 
 # Build artifacts
+/bin/
 /build/
 /dist/
 *.tar.gz
@@ -28,6 +29,8 @@ go.work
 *.local
 .env.local
 .env.*.local
+tokens.txt
+*.tokens
 
 # IDE and editor files
 .vscode/
@@ -51,7 +54,6 @@ coverage.html
 /tmp/
 /temp/
 *.tmp
-tetragon-mcp
 
 # Docker volumes and data
 /test-data/
@@ -82,3 +84,6 @@ kubeconfig*
 # Backup files
 *.bak
 *.backup
+
+# Local spec-driven planning (never pushed)
+op*

@@ -1,0 +1,7 @@
+# Upstream cilium/tetragon chart v1.8.0, kind (dev only): plaintext gRPC on the node IP (hostNetwork).
+#   helm repo add cilium https://helm.cilium.io
+#   helm install tetragon cilium/tetragon --version 1.8.0 -n kube-system -f deploy/tetragon-values/kind.yaml
+# Pair with deploy/helm/kernelward/ci/kind-values.yaml. kind needs a Linux host with BTF.
+tetragon:
+  grpc:
+    address: "0.0.0.0:54321"

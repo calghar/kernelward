@@ -1,134 +1,93 @@
-name: Bug Report
-description: Report a bug to help improve Tetragon MCP Server
+name: Bug report
+description: Report a defect in kernelward
 title: "[BUG] "
 labels: ["bug", "triage"]
 
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Thanks for taking the time to report a bug! Please fill out the information below.
-
   - type: checkboxes
     id: checklist
     attributes:
-      label: Pre-submission Checklist
-      description: Please confirm you have completed these steps
+      label: Before submitting
       options:
-        - label: I have searched existing issues to ensure this is not a duplicate
+        - label: I searched existing issues and found no duplicate
           required: true
-        - label: I have read the documentation
-          required: true
-        - label: This is not a security issue (security issues should be reported privately)
+        - label: This is not a vulnerability. Vulnerabilities go to private reporting described in SECURITY.md
           required: true
 
   - type: textarea
     id: description
     attributes:
-      label: Bug Description
-      description: A clear and concise description of what the bug is
-      placeholder: Describe the bug...
+      label: What happened
+      description: The observed behaviour and the expected behaviour
     validations:
       required: true
 
   - type: textarea
     id: steps
     attributes:
-      label: Steps to Reproduce
-      description: Steps to reproduce the behavior
-      placeholder: |
-        1. Run command '...'
-        2. Send request to '...'
-        3. See error '...'
-    validations:
-      required: true
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected Behavior
-      description: A clear and concise description of what you expected to happen
-      placeholder: I expected...
-    validations:
-      required: true
-
-  - type: textarea
-    id: actual
-    attributes:
-      label: Actual Behavior
-      description: A clear and concise description of what actually happened
-      placeholder: Instead, what happened was...
+      label: Steps to reproduce
+      description: The commands, the MCP client and the tool call arguments
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: Tetragon MCP Server Version
-      description: What version are you running?
+      label: kernelward version
+      description: Output of `kernelward version`
       placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: tetragon-version
+    attributes:
+      label: Tetragon version
+      description: Version of the Tetragon agents the server reads from
+      placeholder: v1.8.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options:
+        - stdio
+        - Streamable HTTP
     validations:
       required: true
 
   - type: dropdown
     id: deployment
     attributes:
-      label: Deployment Method
-      description: How are you running Tetragon MCP Server?
+      label: Deployment
       options:
-        - Kubernetes
-        - Docker
-        - Binary
+        - Helm chart
+        - Docker Compose
+        - systemd
+        - Binary on a workstation
         - Other
     validations:
       required: true
 
-  - type: dropdown
-    id: os
+  - type: input
+    id: client
     attributes:
-      label: Operating System
-      description: What operating system are you using?
-      options:
-        - Linux
-        - macOS
-        - Windows
-        - Other
-    validations:
-      required: true
+      label: MCP client
+      description: The client and its version
+      placeholder: Claude Desktop 1.2.3
 
   - type: textarea
     id: logs
     attributes:
-      label: Relevant Logs
-      description: Please copy and paste any relevant log output
-      placeholder: |
-        Paste logs here...
-        (Please redact sensitive information)
+      label: Logs
+      description: "Server log output with `log.level: debug`. Remove tokens and any sensitive event data."
+      render: text
 
   - type: textarea
     id: config
     attributes:
       label: Configuration
-      description: Relevant configuration (redacted)
-      placeholder: |
-        # Example configuration
-        tetragon:
-          address: "localhost:54321"
-        mcp:
-          address: ":8080"
-
-  - type: textarea
-    id: additional
-    attributes:
-      label: Additional Context
-      description: Add any other context about the problem here
-      placeholder: Any additional information that might be helpful...
-
-  - type: checkboxes
-    id: contribution
-    attributes:
-      label: Contribution
-      description: Are you willing to help fix this issue?
-      options:
-        - label: I would be willing to submit a pull request to fix this issue
-          required: false
+      description: The config file with tokens, addresses and certificate paths removed
+      render: yaml

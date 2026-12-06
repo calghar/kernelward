@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/calghar/kernelward/security/advisories/new
+    about: A vulnerability in kernelward goes to GitHub private vulnerability reporting. SECURITY.md states the policy.
+  - name: Ask a question
+    url: https://github.com/calghar/kernelward/discussions
+    about: Usage questions and design discussion belong in GitHub discussions.

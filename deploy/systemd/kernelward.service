@@ -1,0 +1,46 @@
+# Install: binary /usr/local/bin/kernelward; config /etc/kernelward/config.yaml (from deploy/config.example.yaml).
+# Tokens: /etc/kernelward/tokens (0600 root), referenced in the config as
+#   server.auth.tokens_file: /run/credentials/kernelward.service/tokens
+# Tetragon socket /var/run/tetragon/tetragon.sock must be reachable by group "tetragon"; if the package install uses
+# another group, change SupplementaryGroups= (check with `stat /var/run/tetragon/tetragon.sock`).
+# Audit with `systemd-analyze security kernelward.service`.
+[Unit]
+Description=kernelward MCP server for Cilium Tetragon
+After=tetragon.service network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+SupplementaryGroups=tetragon
+ExecStart=/usr/local/bin/kernelward serve --config /etc/kernelward/config.yaml --transport http
+LoadCredential=tokens:/etc/kernelward/tokens
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,42 @@
+{{- $tls := .Values.tetragon.tls -}}
+{{- $tlsDir := "/etc/kernelward/tls" -}}
+{{- $cfg := dict
+  "cluster" .Values.cluster
+  "tetragon" (dict
+    "targets" (include "kernelward.targets" . | fromJsonArray)
+    "resolve_interval" .Values.tetragon.resolveInterval
+    "allow_insecure" .Values.tetragon.allowInsecure
+    "tls" (dict
+      "ca_file" (ternary (printf "%s/ca.crt" $tlsDir) "" (ne $tls.existingSecret ""))
+      "cert_file" (ternary (printf "%s/tls.crt" $tlsDir) "" (ne $tls.existingSecret ""))
+      "key_file" (ternary (printf "%s/tls.key" $tlsDir) "" (ne $tls.existingSecret ""))
+      "server_name" $tls.serverName)
+    "allow" .Values.tetragon.allow
+    "deny" .Values.tetragon.deny)
+  "store" (dict "capacity" .Values.store.capacity "retention" .Values.store.retention)
+  "server" (dict
+    "transport" "http"
+    "listen" ":8080"
+    "allowed_origins" .Values.server.allowedOrigins
+    "auth" (dict
+      "tokens_file" (ternary (printf "/etc/kernelward/auth/%s" .Values.auth.key) "" (ne .Values.auth.existingSecret ""))
+      "disabled" .Values.auth.disabled))
+  "context" (dict
+    "profile" .Values.context.profile
+    "max_response_tokens" .Values.context.maxResponseTokens
+    "max_tokens" .Values.context.maxTokens
+    "limit" .Values.context.limit
+    "max_limit" .Values.context.maxLimit
+    "since" .Values.context.since
+    "max_arg_chars" .Values.context.maxArgChars
+    "toolsets" .Values.context.toolsets)
+  "log" (dict "level" .Values.log.level "format" .Values.log.format) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kernelward.fullname" . }}
+  labels:
+    {{- include "kernelward.labels" . | nindent 4 }}
+data:
+  config.yaml: |
+    {{- toYaml $cfg | nindent 4 }}

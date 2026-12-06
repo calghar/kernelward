@@ -1,0 +1,49 @@
+minimum_pre_commit_version: "4.0.0"
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+        exclude: ^LICENSE$
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.15.0
+    hooks:
+      # The module needs Go 1.27; the system Go may be older and the hook builds from source.
+      - id: golangci-lint-config-verify
+        language_version: 1.27.4
+      - id: golangci-lint-fmt
+        language_version: 1.27.4
+      - id: golangci-lint-full
+        language_version: 1.27.4
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [-d, "{extends: relaxed, rules: {line-length: {max: 160}}}"]
+        exclude: ^deploy/helm/[^/]+/templates/ # Go-templated, not valid YAML
+
+  - repo: local
+    hooks:
+      - id: go-mod-tidy
+        name: go mod tidy (no diff)
+        entry: go mod tidy -diff
+        language: system
+        files: ^go\.(mod|sum)$
+        pass_filenames: false
+      - id: helm-lint
+        name: helm lint
+        entry: helm lint deploy/helm/kernelward
+        language: system
+        files: ^deploy/helm/
+        pass_filenames: false
