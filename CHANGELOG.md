@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Changed the copyright holder in `LICENSE` from "Tetragon MCP Server Contributors" to "The kernelward contributors"
+- Changed the README header to show the project name to the right of the logo
 
 ## [0.2.0] - 2026-12-06
 
