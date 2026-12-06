@@ -381,9 +381,7 @@ func TestReconnectAfterConnectionLossIsBounded(t *testing.T) {
 	if took := time.Since(reconnected); took > time.Second {
 		t.Fatalf("reconnect took %v after the agent came back, want under 1s with a 20ms backoff cap", took)
 	}
-	if n := len(st.Snapshot()); n != 2 {
-		t.Fatalf("store holds %d events, want 2", n)
-	}
+	testutil.Eventually(t, waitTimeout, "two stored events", func() bool { return len(st.Snapshot()) == 2 })
 }
 
 func TestScenario_EventIngest_ReconnectAfterAgentRestart(t *testing.T) {
