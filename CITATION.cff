@@ -7,7 +7,7 @@ authors:
   - family-names: Shaikh
     given-names: Farooq
     alias: calghar
-version: 0.2.0-rc.1
+version: 0.2.0-rc.2
 date-released: '2026-12-06'
 repository-code: https://github.com/calghar/kernelward
 url: https://github.com/calghar/kernelward

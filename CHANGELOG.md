@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0-rc.2] - 2026-12-06
+
+### Fixed
+
+- Fixed the release chart job failing to sign the Helm chart with `UNAUTHORIZED`; the job now logs cosign in to `ghcr.io`
+
 ## [0.2.0-rc.1] - 2026-12-06
 
 ### Added
@@ -80,6 +86,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Added a Helm chart, Kubernetes manifests, Docker Compose files and kind manifests for local development
 - Added CI and release workflows for Go 1.24 builds, including a Windows binary
 
-[Unreleased]: https://github.com/calghar/kernelward/compare/v0.2.0-rc.1...HEAD
+[Unreleased]: https://github.com/calghar/kernelward/compare/v0.2.0-rc.2...HEAD
+[0.2.0-rc.2]: https://github.com/calghar/kernelward/compare/v0.2.0-rc.1...v0.2.0-rc.2
 [0.2.0-rc.1]: https://github.com/calghar/kernelward/compare/v0.1.0-beta...v0.2.0-rc.1
 [0.1.0-beta]: https://github.com/calghar/kernelward/releases/tag/v0.1.0-beta
